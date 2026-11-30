@@ -1,0 +1,1 @@
+import {configureStore} from '@reduxjs/toolkit';import auth from '../features/auth/authSlice';import patients from '../features/patients/patientSlice';import billing from '../features/billing/billingSlice';export const store=configureStore({reducer:{auth,patients,billing}});

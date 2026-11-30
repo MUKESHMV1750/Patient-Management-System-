@@ -1,0 +1,32 @@
+[
+  {
+    "id": "59c9d761-fd19-4e36-8fed-c2158f2ed797",
+    "name": "MUKESH",
+    "email": "mukeshmv1750@gmail.com",
+    "phone": "1234567890",
+    "subject": "fcewseefdc",
+    "message": "fewer",
+    "status": "read",
+    "created_at": "2026-11-30T13:24:37.287Z"
+  },
+  {
+    "id": "828c3a3d-dec4-4a05-88e1-9c41298e5e0c",
+    "name": "Ravi Kumar",
+    "email": "ravi@gmail.com",
+    "phone": "+91 99887 76655",
+    "subject": "Orthopedic Consultation",
+    "message": "I have severe knee pain and would like to book a consultation with Dr. Robert Miller this Friday morning.",
+    "status": "read",
+    "created_at": "2026-11-30T13:22:30.259Z"
+  },
+  {
+    "id": "75fccbf2-3c99-45a7-867a-b7cc14106781",
+    "name": "Priya Nair",
+    "email": "priya@example.com",
+    "phone": "+91 98401 22334",
+    "subject": "General Checkup",
+    "message": "Hi, I would like to book an appointment with Dr. Sarah Johnson for a general health checkup.",
+    "status": "read",
+    "created_at": "2026-11-30T13:12:35.973Z"
+  }
+]
