@@ -53,8 +53,8 @@ export default function Login() {
       badge: 'PATIENT PORTAL',
       subtitle: 'Personal clinical records, appointments & instant UPI billing',
       icon: User,
-      color: '#087f78',
-      bg: '#e8f5f2',
+      color: '#126D5A',
+      bg: '#e7f4f0',
       demoEmail: 'patient@medicare.in',
       demoUsername: 'patient01',
       features: [
@@ -231,7 +231,6 @@ export default function Login() {
                         className="btn primary"
                         style={{
                           width: '100%',
-                          background: r.color,
                           display: 'flex',
                           justifyContent: 'center',
                           gap: '8px',
@@ -477,7 +476,6 @@ export default function Login() {
                   width: '100%',
                   marginTop: '10px',
                   padding: '13px',
-                  background: activeRoleData?.color,
                 }}
               >
                 {loading ? 'Authenticating…' : isRegister ? 'Complete Registration ↗' : `Sign In to ${activeRoleData?.title}`}

@@ -1,0 +1,38 @@
+[
+  {
+    "id": "87c7b56c-bfe8-4c43-996a-ef208c8b3131",
+    "user_id": "33333333-3333-4333-8333-333333333333",
+    "patient_id": "2565b6f1-f2c8-4009-b23f-a3ba5f1b9bef",
+    "description": "base",
+    "amount": 1,
+    "tax": 0,
+    "total_amount": 1,
+    "payment_status": "Pending",
+    "created_at": "2026-12-01T04:59:57.149926+00:00",
+    "updated_at": "2026-12-01T04:59:57.149926+00:00"
+  },
+  {
+    "id": "77c20830-77a8-4ef8-a75e-f47dc30cff60",
+    "user_id": "33333333-3333-4333-8333-333333333333",
+    "patient_id": "2565b6f1-f2c8-4009-b23f-a3ba5f1b9bef",
+    "description": "base",
+    "amount": 1,
+    "tax": 0,
+    "total_amount": 1,
+    "payment_status": "Pending",
+    "created_at": "2026-12-01T04:58:12.526382+00:00",
+    "updated_at": "2026-12-01T04:58:12.526382+00:00"
+  },
+  {
+    "id": "3d957d9b-0679-4577-b127-aa2af3dc1a5f",
+    "user_id": "33333333-3333-4333-8333-333333333333",
+    "patient_id": "65bebf4e-0d2f-44f8-b97f-3d68df3539dc",
+    "description": "Fever",
+    "amount": 500,
+    "tax": 0,
+    "total_amount": 500,
+    "payment_status": "Pending",
+    "created_at": "2026-11-30T16:27:44.708101+00:00",
+    "updated_at": "2026-11-30T16:27:44.708101+00:00"
+  }
+]

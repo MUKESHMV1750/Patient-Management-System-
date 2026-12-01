@@ -1,8 +1,12 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { useNavigate, Link } from 'react-router-dom';
 import { logout } from '../features/auth/authSlice';
 import { exportToPdf } from '../utils/exportReports';
+import api from '../services/api';
+import { getChatSocket, disconnectChatSocket } from '../services/socket';
+import AiChatPanel from '../components/AiChatPanel';
+import LiveChatPanel from '../components/LiveChatPanel';
 import {
   Calendar,
   Clock,
@@ -27,6 +31,9 @@ import {
   Globe,
   Bell,
   Trash2,
+  Stethoscope,
+  Bot,
+  MessageSquare,
 } from 'lucide-react';
 
 const UPI_ID = 'mukeshmukesh1750@okhdfcbank';
@@ -44,6 +51,24 @@ export default function PatientDashboard() {
   const [activeTab, setActiveTab] = useState('overview');
   const [mobileOpen, setMobileOpen] = useState(false);
   const [copiedUpi, setCopiedUpi] = useState(false);
+  const [liveChatUnread, setLiveChatUnread] = useState(0);
+
+  useEffect(() => {
+    const syncUnread = () => {
+      api
+        .get('/live-chat/conversations')
+        .then((res) => setLiveChatUnread(res?.data?.totalUnread || 0))
+        .catch(() => {});
+    };
+    syncUnread();
+    const socket = getChatSocket();
+    socket?.on('conversation:refresh', syncUnread);
+    socket?.on('message:new', syncUnread);
+    return () => {
+      socket?.off('conversation:refresh', syncUnread);
+      socket?.off('message:new', syncUnread);
+    };
+  }, []);
 
   // 1. Appointments State
   const [appointments, setAppointments] = useState([
@@ -186,6 +211,7 @@ export default function PatientDashboard() {
 
   // Logout action -> Redirect directly to Home (`/`)
   const handleLogout = () => {
+    disconnectChatSocket();
     dispatch(logout());
     nav('/');
   };
@@ -285,6 +311,7 @@ export default function PatientDashboard() {
   // KPI Calculations
   const totalAppointments = appointments.length;
   const upcomingAppointments = appointments.filter((a) => a.status === 'Upcoming').length;
+  const nextUpcomingAppointment = appointments.find((a) => a.status === 'Upcoming');
   const completedAppointments = appointments.filter((a) => a.status === 'Completed').length;
   const cancelledAppointments = appointments.filter((a) => a.status === 'Cancelled').length;
   const pendingBills = invoices.filter((i) => i.status === 'Pending').length;
@@ -298,7 +325,7 @@ export default function PatientDashboard() {
       <aside className={`sidebar ${mobileOpen ? 'open' : ''}`}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 8px 24px' }}>
           <div className="brand" style={{ padding: 0 }}>
-            <span className="brand-badge" style={{ background: '#e0f2fe', color: '#0284c7' }}>
+            <span className="brand-badge">
               ✚
             </span>
             <span>
@@ -310,7 +337,7 @@ export default function PatientDashboard() {
           </button>
         </div>
 
-        <div className="nav-label" style={{ color: '#0284c7' }}>
+        <div className="nav-label">
           PATIENT PORTAL
         </div>
 
@@ -392,6 +419,27 @@ export default function PatientDashboard() {
         </button>
 
         <button
+          className={`sidebar-tab-btn ${activeTab === 'ai-chat' ? 'active' : ''}`}
+          onClick={() => {
+            setActiveTab('ai-chat');
+            setMobileOpen(false);
+          }}
+        >
+          <Bot size={18} /> AI Chat Assistant
+        </button>
+
+        <button
+          className={`sidebar-tab-btn ${activeTab === 'live-chat' ? 'active' : ''}`}
+          onClick={() => {
+            setActiveTab('live-chat');
+            setMobileOpen(false);
+          }}
+        >
+          <MessageSquare size={18} /> Live Doctor Chat
+          {liveChatUnread > 0 && <span className="tab-pill">{liveChatUnread}</span>}
+        </button>
+
+        <button
           className={`sidebar-tab-btn ${activeTab === 'profile' ? 'active' : ''}`}
           onClick={() => {
             setActiveTab('profile');
@@ -407,7 +455,7 @@ export default function PatientDashboard() {
 
         {/* Sidebar Footer User & Logout */}
         <div className="side-bottom">
-          <div className="avatar" style={{ background: '#e0f2fe', color: '#0284c7' }}>
+          <div className="avatar">
             {(user.name || 'P')[0].toUpperCase()}
           </div>
           <div className="user-meta">
@@ -436,8 +484,8 @@ export default function PatientDashboard() {
               style={{
                 fontSize: '11px',
                 fontWeight: 700,
-                color: '#0284c7',
-                background: '#e0f2fe',
+                color: '#126D5A',
+                background: '#e7f4f0',
                 padding: '4px 10px',
                 borderRadius: '16px',
               }}
@@ -536,61 +584,55 @@ export default function PatientDashboard() {
               </div>
 
               {/* Upcoming Appointment Card */}
-              {upcomingAppointments > 0 && (
-                <div
-                  style={{
-                    background: 'linear-gradient(135deg, #0284c7, #087f78)',
-                    borderRadius: '16px',
-                    padding: '24px',
-                    color: 'white',
-                    marginBottom: '24px',
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                    flexWrap: 'wrap',
-                    gap: '16px',
-                  }}
-                >
-                  <div>
-                    <span
-                      style={{
-                        background: 'rgba(255,255,255,0.2)',
-                        padding: '4px 10px',
-                        borderRadius: '20px',
-                        fontSize: '11px',
-                        fontWeight: 700,
-                      }}
-                    >
-                      NEXT UPCOMING VISIT
-                    </span>
-                    <h2 style={{ margin: '10px 0 4px', fontSize: '22px' }}>
-                      {appointments[0].doctor} · {appointments[0].department}
+              {nextUpcomingAppointment && (
+                <div className="upcoming-visit-card">
+                  <div className="upcoming-visit-info">
+                    <div className="visit-badge-row">
+                      <span className="visit-pill">
+                        <span className="visit-pill-dot" />
+                        NEXT UPCOMING VISIT
+                      </span>
+                      <span className="visit-id-tag">#{nextUpcomingAppointment.id}</span>
+                    </div>
+
+                    <h2 className="upcoming-visit-title">
+                      {nextUpcomingAppointment.doctor} · {nextUpcomingAppointment.department}
                     </h2>
-                    <p style={{ margin: 0, opacity: 0.9, fontSize: '13px' }}>
-                      📅 {appointments[0].date} at {appointments[0].time} ({appointments[0].type})
-                    </p>
+
+                    <div className="visit-meta-row">
+                      <span className="visit-meta-chip">
+                        <Calendar size={14} /> {nextUpcomingAppointment.date}
+                      </span>
+                      <span className="visit-meta-chip">
+                        <Clock size={14} /> {nextUpcomingAppointment.time}
+                      </span>
+                      <span className="visit-meta-chip">
+                        <Stethoscope size={14} /> {nextUpcomingAppointment.type}
+                      </span>
+                    </div>
                   </div>
-                  <div style={{ display: 'flex', gap: '10px' }}>
+
+                  <div className="visit-actions">
                     <button
-                      className="btn"
-                      style={{ background: 'white', color: '#0284c7', fontWeight: 800 }}
-                      onClick={() => downloadAptSlip(appointments[0])}
+                      type="button"
+                      className="visit-btn-primary"
+                      onClick={() => downloadAptSlip(nextUpcomingAppointment)}
                     >
-                      <Download size={14} /> Download Slip
+                      <Download size={15} /> Download Slip
                     </button>
                     <button
-                      className="btn"
-                      style={{ background: 'rgba(0,0,0,0.2)', color: 'white', border: '1px solid rgba(255,255,255,0.3)' }}
-                      onClick={() => cancelAppointment(appointments[0].id)}
+                      type="button"
+                      className="visit-btn-ghost"
+                      onClick={() => cancelAppointment(nextUpcomingAppointment.id)}
                     >
-                      Cancel Visit
+                      <XCircle size={15} /> Cancel Visit
                     </button>
                   </div>
                 </div>
               )}
 
               {/* Recent Prescriptions & Reports Quick View */}
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px' }}>
+              <div className="two-col-grid">
                 <div className="panel">
                   <div className="panel-head">
                     <div>
@@ -1217,6 +1259,20 @@ export default function PatientDashboard() {
                 </button>
               </div>
             </div>
+          )}
+
+          {/* ========================================================
+              TAB 9: AI HEALTH ASSISTANT
+          ======================================================== */}
+          {activeTab === 'ai-chat' && (
+            <AiChatPanel userRole="patient" userName={user.name} />
+          )}
+
+          {/* ========================================================
+              TAB 10: REAL-TIME LIVE DOCTOR CHAT
+          ======================================================== */}
+          {activeTab === 'live-chat' && (
+            <LiveChatPanel user={user} onUnreadChange={setLiveChatUnread} />
           )}
         </div>
       </main>

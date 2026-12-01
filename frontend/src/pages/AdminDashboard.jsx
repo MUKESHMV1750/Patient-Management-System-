@@ -6,6 +6,9 @@ import { fetchPatients, deletePatient } from '../features/patients/patientSlice'
 import { fetchBills, createBill, removeBill } from '../features/billing/billingSlice';
 import api from '../services/api';
 import { exportToExcel, exportToPdf } from '../utils/exportReports';
+import { getChatSocket, disconnectChatSocket } from '../services/socket';
+import AiChatPanel from '../components/AiChatPanel';
+import LiveChatPanel from '../components/LiveChatPanel';
 import {
   LayoutDashboard,
   Users,
@@ -46,6 +49,8 @@ import {
   RefreshCw,
   Lock,
   Shield,
+  Bot,
+  MessagesSquare,
 } from 'lucide-react';
 
 const UPI_ID = 'mukeshmukesh1750@okhdfcbank';
@@ -61,6 +66,24 @@ export default function AdminDashboard({ initialModule = 'overview' }) {
 
   const [activeModule, setActiveModule] = useState(initialModule);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [liveChatUnread, setLiveChatUnread] = useState(0);
+
+  useEffect(() => {
+    const syncUnread = () => {
+      api
+        .get('/live-chat/conversations')
+        .then((res) => setLiveChatUnread(res?.data?.totalUnread || 0))
+        .catch(() => {});
+    };
+    syncUnread();
+    const socket = getChatSocket();
+    socket?.on('conversation:refresh', syncUnread);
+    socket?.on('message:new', syncUnread);
+    return () => {
+      socket?.off('conversation:refresh', syncUnread);
+      socket?.off('message:new', syncUnread);
+    };
+  }, []);
 
   // Redux Store Data
   const { items: patientsList, loading: patientsLoading } = useSelector((s) => s.patients);
@@ -388,6 +411,7 @@ export default function AdminDashboard({ initialModule = 'overview' }) {
 
   // Logout action -> Redirect directly to Home (`/`)
   const handleLogout = () => {
+    disconnectChatSocket();
     dispatch(logout());
     nav('/');
   };
@@ -455,7 +479,7 @@ export default function AdminDashboard({ initialModule = 'overview' }) {
       <aside className={`sidebar ${mobileOpen ? 'open' : ''}`}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 8px 20px' }}>
           <div className="brand" style={{ padding: 0 }}>
-            <span className="brand-badge" style={{ background: '#f3e8ff', color: '#7c3aed' }}>
+            <span className="brand-badge">
               ✚
             </span>
             <span>
@@ -467,7 +491,7 @@ export default function AdminDashboard({ initialModule = 'overview' }) {
           </button>
         </div>
 
-        <div className="nav-label" style={{ color: '#7c3aed' }}>
+        <div className="nav-label">
           ADMINISTRATION WORKSPACE
         </div>
 
@@ -596,13 +620,38 @@ export default function AdminDashboard({ initialModule = 'overview' }) {
           <BarChart3 size={17} /> 12. Reports &amp; Analytics
         </button>
 
+        <button
+          className={`sidebar-tab-btn ${activeModule === 'ai-chat' ? 'active' : ''}`}
+          onClick={() => {
+            setActiveModule('ai-chat');
+            setMobileOpen(false);
+          }}
+        >
+          <Bot size={17} /> 13. AI Chat
+        </button>
+
+        <button
+          className={`sidebar-tab-btn ${activeModule === 'live-chat' ? 'active' : ''}`}
+          onClick={() => {
+            setActiveModule('live-chat');
+            setMobileOpen(false);
+          }}
+        >
+          <MessagesSquare size={17} /> 14. Live Chat
+          {liveChatUnread > 0 && (
+            <span className="tab-pill" style={{ background: '#7c3aed' }}>
+              {liveChatUnread}
+            </span>
+          )}
+        </button>
+
         <Link to="/" className="sidebar-tab-btn" onClick={() => setMobileOpen(false)}>
           <Globe size={17} /> Public Portal
         </Link>
 
         {/* Sidebar Footer User & Logout */}
         <div className="side-bottom">
-          <div className="avatar" style={{ background: '#f3e8ff', color: '#7c3aed' }}>
+          <div className="avatar">
             SA
           </div>
           <div className="user-meta">
@@ -631,8 +680,8 @@ export default function AdminDashboard({ initialModule = 'overview' }) {
               style={{
                 fontSize: '11px',
                 fontWeight: 700,
-                color: '#7c3aed',
-                background: '#f3e8ff',
+                color: '#126D5A',
+                background: '#e7f4f0',
                 padding: '4px 10px',
                 borderRadius: '16px',
               }}
@@ -1147,7 +1196,7 @@ export default function AdminDashboard({ initialModule = 'overview' }) {
                                   height: '32px',
                                   borderRadius: '50%',
                                   background: u.role === 'admin' ? '#f3e8ff' : u.role === 'doctor' ? '#e0f2fe' : '#e8f5f2',
-                                  color: u.role === 'admin' ? '#7c3aed' : u.role === 'doctor' ? '#0284c7' : '#087f78',
+                                  color: u.role === 'admin' ? '#7c3aed' : u.role === 'doctor' ? '#0284c7' : '#126D5A',
                                   display: 'grid',
                                   placeItems: 'center',
                                   fontWeight: 800,
@@ -1189,7 +1238,7 @@ export default function AdminDashboard({ initialModule = 'overview' }) {
                                 fontWeight: 800,
                                 textTransform: 'capitalize',
                                 background: u.role === 'admin' ? '#f3e8ff' : u.role === 'doctor' ? '#e0f2fe' : '#e8f5f2',
-                                color: u.role === 'admin' ? '#7c3aed' : u.role === 'doctor' ? '#0284c7' : '#087f78',
+                                color: u.role === 'admin' ? '#7c3aed' : u.role === 'doctor' ? '#0284c7' : '#126D5A',
                               }}
                             >
                               {u.role}
@@ -2123,6 +2172,20 @@ export default function AdminDashboard({ initialModule = 'overview' }) {
               </div>
             </div>
           )}
+
+          {/* ========================================================
+              MODULE 13: AI CHAT ASSISTANT
+          ======================================================== */}
+          {activeModule === 'ai-chat' && (
+            <AiChatPanel userRole="admin" userName={user.name} />
+          )}
+
+          {/* ========================================================
+              MODULE 14: LIVE CHAT MONITOR & PERMISSIONS
+          ======================================================== */}
+          {activeModule === 'live-chat' && (
+            <LiveChatPanel user={user} onUnreadChange={setLiveChatUnread} />
+          )}
         </div>
       </main>
 
@@ -2761,7 +2824,7 @@ export default function AdminDashboard({ initialModule = 'overview' }) {
                       fontWeight: 800,
                       textTransform: 'uppercase',
                       background: showRoleModal.role === 'admin' ? '#f3e8ff' : showRoleModal.role === 'doctor' ? '#e0f2fe' : '#e8f5f2',
-                      color: showRoleModal.role === 'admin' ? '#7c3aed' : showRoleModal.role === 'doctor' ? '#0284c7' : '#087f78',
+                      color: showRoleModal.role === 'admin' ? '#7c3aed' : showRoleModal.role === 'doctor' ? '#0284c7' : '#126D5A',
                     }}
                   >
                     {showRoleModal.role}

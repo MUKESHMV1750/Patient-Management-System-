@@ -63,7 +63,7 @@ export function exportToPdf({ title, subtitle, headers, rows, filterSummary }) {
           display: flex;
           justify-content: space-between;
           align-items: center;
-          border-bottom: 2px solid #087f78;
+          border-bottom: 2px solid #126D5A;
           padding-bottom: 12px;
           margin-bottom: 16px;
         }
@@ -73,7 +73,7 @@ export function exportToPdf({ title, subtitle, headers, rows, filterSummary }) {
           gap: 10px;
         }
         .badge {
-          background: #087f78;
+          background: #126D5A;
           color: white;
           width: 32px;
           height: 32px;
@@ -86,7 +86,7 @@ export function exportToPdf({ title, subtitle, headers, rows, filterSummary }) {
         .brand h1 {
           margin: 0;
           font-size: 20px;
-          color: #087f78;
+          color: #126D5A;
           font-weight: 800;
           letter-spacing: -0.5px;
         }

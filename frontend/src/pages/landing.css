@@ -1,16 +1,16 @@
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
 
 .landing-page {
-  --green: #087f78;
-  --green2: #075e5b;
-  --mint: #e8f5f2;
-  --ink: #183334;
-  --muted: #718181;
-  --line: #e5eeeb;
-  --bg: #fbfdfc;
+  --green: #126D5A;
+  --green2: #0d5243;
+  --mint: #e7f4f0;
+  --ink: #142f2a;
+  --muted: #6e807c;
+  --line: #e2edea;
+  --bg: #fafcfb;
   --white: #fff;
-  --shadow: 0 18px 55px rgba(13, 65, 62, 0.11);
-  --shadow-card: 0 4px 20px rgba(13, 65, 62, 0.06);
+  --shadow: 0 18px 55px rgba(18, 109, 90, 0.12);
+  --shadow-card: 0 4px 20px rgba(18, 109, 90, 0.06);
 
   font-family: 'DM Sans', sans-serif;
   background: var(--bg);
@@ -41,8 +41,8 @@
 
 /* Announcement Top Bar */
 .landing-page .announcement {
-  background: #064d4b;
-  color: #d7eeea;
+  background: #0d5243;
+  color: #daf0ea;
   font-size: 11px;
   padding: 8px 0;
 }
@@ -89,11 +89,11 @@
   align-items: center;
   font-size: 13px;
   font-weight: 700;
-  color: #536767;
+  color: #126D5A;
 }
 
 .landing-page .links a:hover {
-  color: var(--green);
+  color: #0d5243;
 }
 
 .landing-page .nav-actions {
@@ -117,13 +117,14 @@
 }
 
 .landing-page .btn.primary {
-  background: var(--green);
-  color: white;
-  box-shadow: 0 8px 22px rgba(8, 127, 120, 0.22);
+  background: #60ea55;
+  color: #0b2914;
+  box-shadow: 0 8px 22px rgba(96, 234, 85, 0.34);
 }
 
 .landing-page .btn.primary:hover {
-  background: var(--green2);
+  background: #4cd941;
+  color: #0b2914;
   transform: translateY(-2px);
 }
 
@@ -621,8 +622,8 @@
 }
 
 .landing-page .cta .btn {
-  background: white;
-  color: var(--green2);
+  background: #60ea55;
+  color: #0b2914;
   white-space: nowrap;
 }
 
@@ -720,7 +721,7 @@
 .landing-page .field input:focus,
 .landing-page .field textarea:focus {
   border-color: var(--green);
-  box-shadow: 0 0 0 3px rgba(8, 127, 120, 0.1);
+  box-shadow: 0 0 0 3px rgba(18, 109, 90, 0.12);
 }
 
 .landing-page .field textarea {
@@ -730,8 +731,8 @@
 
 /* Footer */
 .landing-page footer {
-  background: #073f3e;
-  color: #c4d8d4;
+  background: #093d32;
+  color: #c4dbd6;
   padding: 44px 0 18px;
 }
 

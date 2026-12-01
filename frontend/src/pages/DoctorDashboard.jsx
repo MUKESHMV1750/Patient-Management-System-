@@ -1,8 +1,12 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { useNavigate, Link } from 'react-router-dom';
 import { logout } from '../features/auth/authSlice';
 import { exportToPdf, exportToExcel } from '../utils/exportReports';
+import api from '../services/api';
+import { getChatSocket, disconnectChatSocket } from '../services/socket';
+import AiChatPanel from '../components/AiChatPanel';
+import LiveChatPanel from '../components/LiveChatPanel';
 import {
   Stethoscope,
   Users,
@@ -25,6 +29,8 @@ import {
   Send,
   Eye,
   Settings,
+  Bot,
+  MessageSquare,
 } from 'lucide-react';
 
 export default function DoctorDashboard() {
@@ -41,6 +47,24 @@ export default function DoctorDashboard() {
 
   const [activeTab, setActiveTab] = useState('overview');
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [liveChatUnread, setLiveChatUnread] = useState(0);
+
+  useEffect(() => {
+    const syncUnread = () => {
+      api
+        .get('/live-chat/conversations')
+        .then((res) => setLiveChatUnread(res?.data?.totalUnread || 0))
+        .catch(() => {});
+    };
+    syncUnread();
+    const socket = getChatSocket();
+    socket?.on('conversation:refresh', syncUnread);
+    socket?.on('message:new', syncUnread);
+    return () => {
+      socket?.off('conversation:refresh', syncUnread);
+      socket?.off('message:new', syncUnread);
+    };
+  }, []);
 
   // 1. Doctor Appointments State
   const [appointments, setAppointments] = useState([
@@ -164,6 +188,7 @@ export default function DoctorDashboard() {
 
   // Logout action -> Redirect directly to Home (`/`)
   const handleLogout = () => {
+    disconnectChatSocket();
     dispatch(logout());
     nav('/');
   };
@@ -211,7 +236,7 @@ export default function DoctorDashboard() {
       <aside className={`sidebar ${mobileOpen ? 'open' : ''}`}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 8px 24px' }}>
           <div className="brand" style={{ padding: 0 }}>
-            <span className="brand-badge" style={{ background: '#e0f2fe', color: '#0284c7' }}>
+            <span className="brand-badge">
               ✚
             </span>
             <span>
@@ -223,7 +248,7 @@ export default function DoctorDashboard() {
           </button>
         </div>
 
-        <div className="nav-label" style={{ color: '#0284c7' }}>
+        <div className="nav-label">
           DOCTOR CLINICAL PORTAL
         </div>
 
@@ -283,6 +308,31 @@ export default function DoctorDashboard() {
         </button>
 
         <button
+          className={`sidebar-tab-btn ${activeTab === 'ai-chat' ? 'active' : ''}`}
+          onClick={() => {
+            setActiveTab('ai-chat');
+            setMobileOpen(false);
+          }}
+        >
+          <Bot size={18} /> AI Chat Assistant
+        </button>
+
+        <button
+          className={`sidebar-tab-btn ${activeTab === 'live-chat' ? 'active' : ''}`}
+          onClick={() => {
+            setActiveTab('live-chat');
+            setMobileOpen(false);
+          }}
+        >
+          <MessageSquare size={18} /> Live Patient Chat
+          {liveChatUnread > 0 && (
+            <span className="tab-pill" style={{ background: '#0284c7' }}>
+              {liveChatUnread}
+            </span>
+          )}
+        </button>
+
+        <button
           className={`sidebar-tab-btn ${activeTab === 'profile' ? 'active' : ''}`}
           onClick={() => {
             setActiveTab('profile');
@@ -298,7 +348,7 @@ export default function DoctorDashboard() {
 
         {/* Sidebar Footer User & Logout */}
         <div className="side-bottom">
-          <div className="avatar" style={{ background: '#e0f2fe', color: '#0284c7' }}>
+          <div className="avatar">
             MD
           </div>
           <div className="user-meta">
@@ -327,8 +377,8 @@ export default function DoctorDashboard() {
               style={{
                 fontSize: '11px',
                 fontWeight: 700,
-                color: '#0284c7',
-                background: '#e0f2fe',
+                color: '#126D5A',
+                background: '#e7f4f0',
                 padding: '4px 10px',
                 borderRadius: '16px',
               }}
@@ -865,6 +915,20 @@ export default function DoctorDashboard() {
                 </button>
               </div>
             </div>
+          )}
+
+          {/* ========================================================
+              TAB 7: AI CHAT ASSISTANT
+          ======================================================== */}
+          {activeTab === 'ai-chat' && (
+            <AiChatPanel userRole="doctor" userName={user.name} />
+          )}
+
+          {/* ========================================================
+              TAB 8: LIVE CHAT WITH PATIENTS
+          ======================================================== */}
+          {activeTab === 'live-chat' && (
+            <LiveChatPanel user={user} onUnreadChange={setLiveChatUnread} />
           )}
         </div>
       </main>

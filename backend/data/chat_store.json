@@ -1,0 +1,51 @@
+{
+  "aiMessages": [],
+  "conversations": [
+    {
+      "id": "c1000000-0000-4000-8000-000000000001",
+      "patient_id": "11111111-1111-4111-8111-111111111111",
+      "doctor_id": "22222222-2222-4222-8222-222222222222",
+      "assigned_by": "33333333-3333-4333-8333-333333333333",
+      "status": "active",
+      "chat_enabled": true,
+      "last_message_at": "2026-12-01T05:30:00.000Z",
+      "created_at": "2026-12-01T05:15:00.000Z",
+      "updated_at": "2026-12-01T05:30:00.000Z"
+    }
+  ],
+  "messages": [
+    {
+      "id": "m1000000-0000-4000-8000-000000000001",
+      "conversation_id": "c1000000-0000-4000-8000-000000000001",
+      "sender_id": "11111111-1111-4111-8111-111111111111",
+      "sender_role": "patient",
+      "body": "Hello Dr. Mukesh, I have my routine Cardiology follow-up on Dec 5. Should I take my morning blood pressure tablet before fasting blood tests?",
+      "delivery_status": "read",
+      "attachments": [],
+      "read_by": [
+        "11111111-1111-4111-8111-111111111111",
+        "22222222-2222-4222-8222-222222222222"
+      ],
+      "created_at": "2026-12-01T05:20:00.000Z"
+    },
+    {
+      "id": "m1000000-0000-4000-8000-000000000002",
+      "conversation_id": "c1000000-0000-4000-8000-000000000001",
+      "sender_id": "22222222-2222-4222-8222-222222222222",
+      "sender_role": "doctor",
+      "body": "Good morning Rahul! Yes, you may take your regular blood pressure tablet with a small sip of plain water after your fasting blood draw, or bring it along to the clinic at 10:30 AM.",
+      "delivery_status": "read",
+      "attachments": [],
+      "read_by": [
+        "22222222-2222-4222-8222-222222222222",
+        "11111111-1111-4111-8111-111111111111"
+      ],
+      "created_at": "2026-12-01T05:30:00.000Z"
+    }
+  ],
+  "permissions": {},
+  "doctorAvailability": {
+    "22222222-2222-4222-8222-222222222222": "online",
+    "44444444-4444-4444-8444-444444444444": "online"
+  }
+}

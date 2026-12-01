@@ -33,3 +33,78 @@ alter table public.users enable row level security;
 alter table public.patients enable row level security;
 alter table public.bills enable row level security;
 alter table public.payments enable row level security;
+
+-- ============================================================
+-- AI Chat & Real-Time Live Chat Tables
+-- ============================================================
+
+create table if not exists public.ai_chat_messages (
+ id uuid primary key default gen_random_uuid(),
+ user_id uuid not null references public.users(id) on delete cascade,
+ role text not null check (role in ('user', 'assistant')),
+ content text not null,
+ is_emergency boolean not null default false,
+ created_at timestamptz not null default now()
+);
+create index if not exists ai_chat_user_created_idx on public.ai_chat_messages(user_id, created_at asc);
+
+create table if not exists public.chat_conversations (
+ id uuid primary key default gen_random_uuid(),
+ patient_id uuid not null references public.users(id) on delete cascade,
+ doctor_id uuid references public.users(id) on delete set null,
+ assigned_by uuid references public.users(id) on delete set null,
+ status text not null default 'active' check (status in ('active', 'closed', 'archived')),
+ chat_enabled boolean not null default true,
+ last_message_at timestamptz not null default now(),
+ created_at timestamptz not null default now(),
+ updated_at timestamptz not null default now()
+);
+create index if not exists chat_conv_patient_idx on public.chat_conversations(patient_id, last_message_at desc);
+create index if not exists chat_conv_doctor_idx on public.chat_conversations(doctor_id, last_message_at desc);
+
+create table if not exists public.chat_messages (
+ id uuid primary key default gen_random_uuid(),
+ conversation_id uuid not null references public.chat_conversations(id) on delete cascade,
+ sender_id uuid not null references public.users(id) on delete cascade,
+ sender_role text not null check (sender_role in ('patient', 'doctor', 'admin')),
+ body text not null default '',
+ delivery_status text not null default 'sent' check (delivery_status in ('sent', 'delivered', 'read')),
+ created_at timestamptz not null default now()
+);
+create index if not exists chat_msg_conv_created_idx on public.chat_messages(conversation_id, created_at asc);
+
+create table if not exists public.chat_attachments (
+ id uuid primary key default gen_random_uuid(),
+ message_id uuid not null references public.chat_messages(id) on delete cascade,
+ file_name text not null,
+ file_url text not null,
+ mime_type text not null,
+ file_size integer not null check (file_size > 0),
+ created_at timestamptz not null default now()
+);
+create index if not exists chat_attach_msg_idx on public.chat_attachments(message_id);
+
+create table if not exists public.chat_read_receipts (
+ id uuid primary key default gen_random_uuid(),
+ message_id uuid not null references public.chat_messages(id) on delete cascade,
+ user_id uuid not null references public.users(id) on delete cascade,
+ read_at timestamptz not null default now(),
+ unique (message_id, user_id)
+);
+create index if not exists chat_receipts_msg_idx on public.chat_read_receipts(message_id);
+
+create table if not exists public.chat_permissions (
+ user_id uuid primary key references public.users(id) on delete cascade,
+ can_use_live_chat boolean not null default true,
+ can_use_ai_chat boolean not null default true,
+ is_blocked boolean not null default false,
+ blocked_reason text,
+ updated_at timestamptz not null default now()
+);
+
+alter table public.ai_chat_messages enable row level security;
+alter table public.chat_conversations enable row level security;
+alter table public.chat_messages enable row level security;
+alter table public.chat_attachments enable row level security;
+alter table public.chat_read_receipts enable row level security;
+alter table public.chat_permissions enable row level security;
