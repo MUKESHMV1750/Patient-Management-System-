@@ -1,7 +1,5 @@
-import path from 'node:path';
-import fs from 'node:fs';
-import { fileURLToPath } from 'node:url';
 import { ok, fail } from '../utils/http.js';
+import { CHAT_UPLOAD_DIR, ensureWritableDir } from '../utils/storagePaths.js';
 import { readLocalUsers } from './auth.controller.js';
 import {
   readChatStore,
@@ -20,12 +18,12 @@ import {
   getIo,
 } from '../socket/chatSocket.js';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-export const CHAT_UPLOAD_DIR = path.resolve(__dirname, '../../uploads/chat');
+export { CHAT_UPLOAD_DIR };
 
-if (!fs.existsSync(CHAT_UPLOAD_DIR)) {
-  fs.mkdirSync(CHAT_UPLOAD_DIR, { recursive: true });
+try {
+  ensureWritableDir(CHAT_UPLOAD_DIR);
+} catch (err) {
+  console.warn('Chat upload directory notice:', err.message);
 }
 
 function canAccessConversation(conv, user) {

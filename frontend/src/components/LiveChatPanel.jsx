@@ -149,7 +149,22 @@ export default function LiveChatPanel({ user, onUnreadChange }) {
     if (userRole === 'admin') loadPermissions();
 
     const socket = getChatSocket();
-    if (!socket) return;
+    if (!socket) {
+      // Serverless / HTTP fallback polling when WebSockets are unavailable
+      const pollTimer = setInterval(() => {
+        loadConversations();
+        if (activeConvRef.current) {
+          api
+            .get(`/live-chat/conversations/${activeConvRef.current}/messages`)
+            .then((res) => {
+              const list = res?.data?.messages || res?.messages;
+              if (Array.isArray(list)) setMessages(list);
+            })
+            .catch(() => {});
+        }
+      }, 4500);
+      return () => clearInterval(pollTimer);
+    }
 
     const handlePresence = (map) => {
       setPresence(map || {});

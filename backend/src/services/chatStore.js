@@ -1,13 +1,9 @@
 import fs from 'node:fs';
-import path from 'node:path';
 import crypto from 'node:crypto';
-import { fileURLToPath } from 'node:url';
 import { supabase } from '../config/supabase.js';
+import { resolveDataFile } from '../utils/storagePaths.js';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-const DATA_DIR = path.resolve(__dirname, '../../data');
-const STORE_FILE = path.join(DATA_DIR, 'chat_store.json');
+const getStoreFile = () => resolveDataFile('chat_store.json');
 
 const SEED_DATA = {
   aiMessages: [],
@@ -56,18 +52,17 @@ const SEED_DATA = {
 };
 
 function ensureStore() {
-  if (!fs.existsSync(DATA_DIR)) {
-    fs.mkdirSync(DATA_DIR, { recursive: true });
+  const storeFile = getStoreFile();
+  if (!fs.existsSync(storeFile)) {
+    fs.writeFileSync(storeFile, JSON.stringify(SEED_DATA, null, 2), 'utf-8');
   }
-  if (!fs.existsSync(STORE_FILE)) {
-    fs.writeFileSync(STORE_FILE, JSON.stringify(SEED_DATA, null, 2), 'utf-8');
-  }
+  return storeFile;
 }
 
 export function readChatStore() {
   try {
-    ensureStore();
-    const raw = fs.readFileSync(STORE_FILE, 'utf-8');
+    const storeFile = ensureStore();
+    const raw = fs.readFileSync(storeFile, 'utf-8');
     const parsed = JSON.parse(raw || '{}');
     return {
       aiMessages: Array.isArray(parsed.aiMessages) ? parsed.aiMessages : [],
@@ -85,8 +80,8 @@ export function readChatStore() {
 
 export function writeChatStore(store) {
   try {
-    ensureStore();
-    fs.writeFileSync(STORE_FILE, JSON.stringify(store, null, 2), 'utf-8');
+    const storeFile = ensureStore();
+    fs.writeFileSync(storeFile, JSON.stringify(store, null, 2), 'utf-8');
   } catch (err) {
     console.error('Error writing chat_store.json:', err.message);
   }

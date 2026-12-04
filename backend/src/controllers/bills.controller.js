@@ -1,13 +1,10 @@
 import { supabase } from '../config/supabase.js';
 import { ok, fail } from '../utils/http.js';
 import fs from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import crypto from 'node:crypto';
+import { resolveDataFile } from '../utils/storagePaths.js';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-const DATA_DIR = path.resolve(__dirname, '../../data');
-const BILLS_BACKUP_FILE = path.join(DATA_DIR, 'bills_backup.json');
+const getBillsFile = () => resolveDataFile('bills_backup.json');
 
 // Ensure user exists in Supabase
 async function ensureUserExistsInSupabase(userId, userObj = {}) {
@@ -31,8 +28,9 @@ async function ensureUserExistsInSupabase(userId, userObj = {}) {
 
 function getLocalBackupBills() {
   try {
-    if (fs.existsSync(BILLS_BACKUP_FILE)) {
-      return JSON.parse(fs.readFileSync(BILLS_BACKUP_FILE, 'utf-8'));
+    const file = getBillsFile();
+    if (fs.existsSync(file)) {
+      return JSON.parse(fs.readFileSync(file, 'utf-8'));
     }
   } catch (e) {}
   return [];
@@ -40,11 +38,12 @@ function getLocalBackupBills() {
 
 function saveLocalBackupBill(bill) {
   try {
+    const file = getBillsFile();
     const list = getLocalBackupBills();
     const idx = list.findIndex((b) => b.id === bill.id);
     if (idx >= 0) list[idx] = bill;
     else list.unshift(bill);
-    fs.writeFileSync(BILLS_BACKUP_FILE, JSON.stringify(list, null, 2), 'utf-8');
+    fs.writeFileSync(file, JSON.stringify(list, null, 2), 'utf-8');
   } catch (e) {}
 }
 

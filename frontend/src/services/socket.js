@@ -1,16 +1,19 @@
 import { io } from 'socket.io-client';
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
-export const BACKEND_ORIGIN = API_URL.replace(/\/api\/?$/, '');
+const API_URL = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? 'http://localhost:5000/api' : '/api');
+export const BACKEND_ORIGIN = API_URL.startsWith('http') ? API_URL.replace(/\/api\/?$/, '') : '';
+
+const SOCKET_ORIGIN =
+  import.meta.env.VITE_SOCKET_URL ||
+  (import.meta.env.DEV ? 'http://localhost:5000' : API_URL.startsWith('http') ? BACKEND_ORIGIN : '');
 
 let socketInstance = null;
 
 export function getChatSocket() {
   const token = localStorage.getItem('pms_token');
-  if (!token) return null;
+  if (!token || !SOCKET_ORIGIN) return null;
 
   if (socketInstance) {
-    // Re-authenticate if token changed
     if (socketInstance.auth?.token !== token) {
       socketInstance.auth = { token };
       socketInstance.disconnect().connect();
@@ -20,7 +23,7 @@ export function getChatSocket() {
     return socketInstance;
   }
 
-  socketInstance = io(BACKEND_ORIGIN, {
+  socketInstance = io(SOCKET_ORIGIN, {
     auth: { token },
     transports: ['websocket', 'polling'],
     reconnection: true,

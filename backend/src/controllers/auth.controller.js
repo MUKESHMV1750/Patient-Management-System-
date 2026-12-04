@@ -2,22 +2,17 @@ import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { supabase } from '../config/supabase.js';
 import { ok, fail } from '../utils/http.js';
+import { resolveDataFile } from '../utils/storagePaths.js';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-const DATA_DIR = path.resolve(__dirname, '../../data');
-const USERS_FILE = path.join(DATA_DIR, 'users.json');
+const getUsersFile = () => resolveDataFile('users.json');
 
 // Ensure data folder and pre-seeded accounts exist with valid UUIDs
 function initUsersFile() {
   try {
-    if (!fs.existsSync(DATA_DIR)) {
-      fs.mkdirSync(DATA_DIR, { recursive: true });
-    }
+    const usersFile = getUsersFile();
+    if (fs.existsSync(usersFile)) return;
     const defaultPasswordHash = bcrypt.hashSync('password123', 10);
     const initialUsers = [
       {
@@ -72,9 +67,7 @@ function initUsersFile() {
       },
     ];
 
-    if (!fs.existsSync(USERS_FILE)) {
-      fs.writeFileSync(USERS_FILE, JSON.stringify(initialUsers, null, 2), 'utf-8');
-    }
+    fs.writeFileSync(usersFile, JSON.stringify(initialUsers, null, 2), 'utf-8');
   } catch (err) {
     console.error('Error initializing users.json:', err.message);
   }
@@ -85,10 +78,11 @@ initUsersFile();
 
 export function readLocalUsers() {
   try {
-    if (!fs.existsSync(USERS_FILE)) {
+    const usersFile = getUsersFile();
+    if (!fs.existsSync(usersFile)) {
       initUsersFile();
     }
-    const raw = fs.readFileSync(USERS_FILE, 'utf-8');
+    const raw = fs.readFileSync(usersFile, 'utf-8');
     return JSON.parse(raw);
   } catch (e) {
     return [];
@@ -97,7 +91,7 @@ export function readLocalUsers() {
 
 export function writeLocalUsers(users) {
   try {
-    fs.writeFileSync(USERS_FILE, JSON.stringify(users, null, 2), 'utf-8');
+    fs.writeFileSync(getUsersFile(), JSON.stringify(users, null, 2), 'utf-8');
   } catch (e) {
     console.error('Failed to write users.json:', e);
   }

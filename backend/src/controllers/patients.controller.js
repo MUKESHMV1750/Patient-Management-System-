@@ -1,13 +1,10 @@
 import { supabase } from '../config/supabase.js';
 import { ok, fail } from '../utils/http.js';
 import fs from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import crypto from 'node:crypto';
+import { resolveDataFile } from '../utils/storagePaths.js';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-const DATA_DIR = path.resolve(__dirname, '../../data');
-const PATIENTS_BACKUP_FILE = path.join(DATA_DIR, 'patients_backup.json');
+const getPatientsFile = () => resolveDataFile('patients_backup.json');
 
 const fields = ['name', 'age', 'gender', 'phone', 'email', 'address'];
 
@@ -45,8 +42,9 @@ async function ensureUserExistsInSupabase(userId, userObj = {}) {
 // Local backup helper in case Supabase has connection hiccups
 function getLocalBackupPatients() {
   try {
-    if (fs.existsSync(PATIENTS_BACKUP_FILE)) {
-      return JSON.parse(fs.readFileSync(PATIENTS_BACKUP_FILE, 'utf-8'));
+    const file = getPatientsFile();
+    if (fs.existsSync(file)) {
+      return JSON.parse(fs.readFileSync(file, 'utf-8'));
     }
   } catch (e) {}
   return [];
@@ -54,11 +52,12 @@ function getLocalBackupPatients() {
 
 function saveLocalBackupPatient(patient) {
   try {
+    const file = getPatientsFile();
     const list = getLocalBackupPatients();
     const idx = list.findIndex((p) => p.id === patient.id);
     if (idx >= 0) list[idx] = patient;
     else list.unshift(patient);
-    fs.writeFileSync(PATIENTS_BACKUP_FILE, JSON.stringify(list, null, 2), 'utf-8');
+    fs.writeFileSync(file, JSON.stringify(list, null, 2), 'utf-8');
   } catch (e) {}
 }
 
@@ -189,7 +188,7 @@ export async function update(req, res) {
     const bIdx = backupList.findIndex((p) => p.id === req.params.id);
     if (bIdx >= 0) {
       backupList[bIdx] = { ...backupList[bIdx], ...payload };
-      fs.writeFileSync(PATIENTS_BACKUP_FILE, JSON.stringify(backupList, null, 2), 'utf-8');
+      fs.writeFileSync(getPatientsFile(), JSON.stringify(backupList, null, 2), 'utf-8');
       return ok(res, backupList[bIdx], 'Patient updated');
     }
 
@@ -214,7 +213,7 @@ export async function remove(req, res) {
     // Also remove from backup
     try {
       const backupList = getLocalBackupPatients().filter((p) => p.id !== req.params.id);
-      fs.writeFileSync(PATIENTS_BACKUP_FILE, JSON.stringify(backupList, null, 2), 'utf-8');
+      fs.writeFileSync(getPatientsFile(), JSON.stringify(backupList, null, 2), 'utf-8');
     } catch (e) {}
 
     return ok(res, { id: req.params.id }, 'Patient deleted');

@@ -1,25 +1,20 @@
 import fs from 'fs';
-import path from 'path';
 import crypto from 'crypto';
-import { fileURLToPath } from 'url';
 import { supabase } from '../config/supabase.js';
 import { ok, fail } from '../utils/http.js';
+import { resolveDataFile } from '../utils/storagePaths.js';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const DATA_DIR = path.resolve(__dirname, '..', '..', 'data');
-const DATA_FILE = path.join(DATA_DIR, 'messages.json');
+const getMessagesFile = () => resolveDataFile('messages.json');
 
 // Ensure data folder and file exist
 function getLocalMessages() {
   try {
-    if (!fs.existsSync(DATA_DIR)) {
-      fs.mkdirSync(DATA_DIR, { recursive: true });
-    }
-    if (!fs.existsSync(DATA_FILE)) {
-      fs.writeFileSync(DATA_FILE, JSON.stringify([]), 'utf-8');
+    const dataFile = getMessagesFile();
+    if (!fs.existsSync(dataFile)) {
+      fs.writeFileSync(dataFile, JSON.stringify([]), 'utf-8');
       return [];
     }
-    const raw = fs.readFileSync(DATA_FILE, 'utf-8');
+    const raw = fs.readFileSync(dataFile, 'utf-8');
     return JSON.parse(raw || '[]');
   } catch (err) {
     console.error('Error reading local messages:', err);
@@ -29,10 +24,7 @@ function getLocalMessages() {
 
 function saveLocalMessages(messages) {
   try {
-    if (!fs.existsSync(DATA_DIR)) {
-      fs.mkdirSync(DATA_DIR, { recursive: true });
-    }
-    fs.writeFileSync(DATA_FILE, JSON.stringify(messages, null, 2), 'utf-8');
+    fs.writeFileSync(getMessagesFile(), JSON.stringify(messages, null, 2), 'utf-8');
   } catch (err) {
     console.error('Error writing local messages:', err);
   }
