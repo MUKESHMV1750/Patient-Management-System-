@@ -55,6 +55,13 @@ app.use(
 // Serve validated chat attachments cleanly
 app.use('/uploads/chat', express.static(CHAT_UPLOAD_DIR));
 
+app.get('/', (_req, res) =>
+  res.json({
+    success: true,
+    message: 'MediCare Patient Management Backend API is running',
+    environment: process.env.VERCEL ? 'vercel-serverless' : process.env.NODE_ENV || 'development',
+  })
+);
 app.get('/health', (_req, res) =>
   res.json({
     success: true,
@@ -63,6 +70,7 @@ app.get('/health', (_req, res) =>
   })
 );
 app.use('/api', routes);
+app.use('/', routes);
 app.use(notFound);
 app.use(errorHandler);
 

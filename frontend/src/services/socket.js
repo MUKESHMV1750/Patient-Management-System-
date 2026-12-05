@@ -1,6 +1,15 @@
 import { io } from 'socket.io-client';
 
-const API_URL = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? 'http://localhost:5000/api' : '/api');
+function resolveApiUrl() {
+  const raw = (import.meta.env.VITE_API_URL || '').trim();
+  if (!raw) {
+    return import.meta.env.DEV ? 'http://localhost:5000/api' : '/api';
+  }
+  const clean = raw.replace(/\/+$/, '');
+  return clean.endsWith('/api') ? clean : `${clean}/api`;
+}
+
+const API_URL = resolveApiUrl();
 export const BACKEND_ORIGIN = API_URL.startsWith('http') ? API_URL.replace(/\/api\/?$/, '') : '';
 
 const SOCKET_ORIGIN =
